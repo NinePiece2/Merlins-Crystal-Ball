@@ -1,5 +1,5 @@
 "use client";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -24,9 +24,11 @@ import {
   ChevronDown,
   Printer,
   Wand2,
+  Sparkles,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "@/lib/auth-client";
+import { useReducedMotionPreference } from "@/components/theme-provider";
 
 export function Navigation() {
   const router = useRouter();
@@ -34,7 +36,7 @@ export function Navigation() {
   const { data: session, isPending } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotionPreference();
 
   const isHomePage = pathname === "/";
   const isCampaignsPage = pathname?.startsWith("/campaigns");
@@ -69,13 +71,13 @@ export function Navigation() {
     buttonVariants({
       variant: "ghost",
       size: "sm",
-      className: active ? "bg-accent text-accent-foreground" : "",
+      className: active ? "bg-primary/10 text-primary hover:bg-primary/15" : "",
     });
 
   const mobileNavLinkClass = (active: boolean) =>
     buttonVariants({
       variant: "ghost",
-      className: `w-full justify-start h-12 ${active ? "bg-accent text-accent-foreground" : ""}`,
+      className: `w-full justify-start h-12 ${active ? "bg-primary/10 text-primary hover:bg-primary/15" : ""}`,
     });
 
   const iconLinkClass = buttonVariants({ variant: "outline", size: "icon-sm" });
@@ -86,63 +88,68 @@ export function Navigation() {
   };
   return (
     <motion.div
-      className="bg-background"
+      className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75"
       initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3 }}
     >
-      <nav className="bg-card border-b border-border">
+      <nav className="border-b border-border/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
+          <div className="flex justify-between h-15">
             {/* Desktop Navigation */}
             <motion.div
-              className="hidden lg:flex items-center gap-2"
+              className="hidden lg:flex items-center gap-1.5"
               initial={prefersReducedMotion ? false : { x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay: 0.1 }}
             >
               <Link
                 href="/"
-                className="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
+                className="flex items-center gap-2.5 mr-3 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
                 aria-label="Merlin's Crystal Ball home"
               >
-                <span className="hidden sm:block">
-                  <span className="block text-black dark:text-white font-bold text-xl">
-                    Merlin&apos;s Crystal Ball
-                  </span>
+                <span className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_24px_-12px_var(--color-primary)]">
+                  <Sparkles className="size-4" aria-hidden="true" />
+                </span>
+                <span className="hidden sm:block text-[0.95rem] font-semibold tracking-tight text-foreground">
+                  Merlin&apos;s Crystal Ball
                 </span>
               </Link>
 
-              <div className="h-8 w-px bg-border mx-4" />
+              <div className="h-7 w-px bg-border/80 mx-3" />
 
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Link
-                      href="/"
-                      aria-current={isHomePage ? "page" : undefined}
-                      className={desktopNavLinkClass(isHomePage)}
-                    >
-                      <Home className="w-4 h-4 mr-2" aria-hidden="true" />
-                      Home
-                    </Link>
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href="/"
+                        aria-current={isHomePage ? "page" : undefined}
+                        className={desktopNavLinkClass(isHomePage)}
+                      >
+                        <Home className="w-4 h-4 mr-2" aria-hidden="true" />
+                        Home
+                      </Link>
+                    }
+                  />
                   <TooltipContent>View your characters</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
 
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Link
-                      href="/campaigns"
-                      aria-current={isCampaignsPage ? "page" : undefined}
-                      className={desktopNavLinkClass(isCampaignsPage)}
-                    >
-                      <Compass className="w-4 h-4 mr-2" aria-hidden="true" />
-                      Campaigns
-                    </Link>
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href="/campaigns"
+                        aria-current={isCampaignsPage ? "page" : undefined}
+                        className={desktopNavLinkClass(isCampaignsPage)}
+                      >
+                        <Compass className="w-4 h-4 mr-2" aria-hidden="true" />
+                        Campaigns
+                      </Link>
+                    }
+                  />
                   <TooltipContent>Manage your campaigns</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -151,69 +158,68 @@ export function Navigation() {
                 <>
                   <TooltipProvider>
                     <Tooltip>
-                      <TooltipTrigger>
-                        <Link
-                          href="/documents"
-                          aria-current={pathname === "/documents" ? "page" : undefined}
-                          className={desktopNavLinkClass(pathname === "/documents")}
-                        >
-                          <Book className="w-4 h-4 mr-2" aria-hidden="true" />
-                          Documents
-                        </Link>
-                      </TooltipTrigger>
+                      <TooltipTrigger
+                        render={
+                          <Link
+                            href="/documents"
+                            aria-current={pathname === "/documents" ? "page" : undefined}
+                            className={desktopNavLinkClass(pathname === "/documents")}
+                          >
+                            <Book className="w-4 h-4 mr-2" aria-hidden="true" />
+                            Documents
+                          </Link>
+                        }
+                      />
                       <TooltipContent>
                         {isAdmin ? "Manage documents" : "View documents"}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
 
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger>
-                            <Button
-                              variant="ghost"
-                              className={
-                                pathname?.startsWith("/printables")
-                                  ? "bg-accent text-accent-foreground"
-                                  : ""
-                              }
-                              size="sm"
-                            >
-                              <Printer className="w-4 h-4 mr-2" aria-hidden="true" />
-                              Printables
-                              <ChevronDown className="w-4 h-4 ml-1" aria-hidden="true" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start">
-                            <DropdownMenuItem
-                              className="cursor-pointer"
-                              onClick={() => router.push("/printables/spells")}
-                            >
-                              <Wand2 className="w-4 h-4 mr-2" aria-hidden="true" />
-                              Spells
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TooltipTrigger>
-                      <TooltipContent>View printable sheets</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          className={
+                            pathname?.startsWith("/printables")
+                              ? "bg-primary/10 text-primary hover:bg-primary/15"
+                              : ""
+                          }
+                          size="sm"
+                        >
+                          <Printer className="w-4 h-4 mr-2" aria-hidden="true" />
+                          Printables
+                          <ChevronDown className="w-4 h-4 ml-1" aria-hidden="true" />
+                        </Button>
+                      }
+                    />
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={() => router.push("/printables/spells")}
+                      >
+                        <Wand2 className="w-4 h-4 mr-2" aria-hidden="true" />
+                        Spells
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
 
                   {isAdmin && (
                     <TooltipProvider>
                       <Tooltip>
-                        <TooltipTrigger>
-                          <Link
-                            href="/admin"
-                            aria-current={pathname === "/admin" ? "page" : undefined}
-                            className={desktopNavLinkClass(pathname === "/admin")}
-                          >
-                            <Shield className="w-4 h-4 mr-2" aria-hidden="true" />
-                            Admin
-                          </Link>
-                        </TooltipTrigger>
+                        <TooltipTrigger
+                          render={
+                            <Link
+                              href="/admin"
+                              aria-current={pathname === "/admin" ? "page" : undefined}
+                              className={desktopNavLinkClass(pathname === "/admin")}
+                            >
+                              <Shield className="w-4 h-4 mr-2" aria-hidden="true" />
+                              Admin
+                            </Link>
+                          }
+                        />
                         <TooltipContent>Manage users and campaigns</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -231,10 +237,13 @@ export function Navigation() {
             >
               <Link
                 href="/"
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
+                className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
                 aria-label="Merlin's Crystal Ball home"
               >
-                <span className="block text-black dark:text-white font-bold text-lg">
+                <span className="grid size-8 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                  <Sparkles className="size-4" aria-hidden="true" />
+                </span>
+                <span className="block text-foreground font-semibold tracking-tight text-base">
                   Merlin&apos;s Crystal Ball
                 </span>
               </Link>
@@ -242,12 +251,12 @@ export function Navigation() {
 
             {/* Desktop Right Side */}
             <motion.div
-              className="hidden lg:flex items-center space-x-2"
+              className="hidden lg:flex items-center gap-2"
               initial={prefersReducedMotion ? false : { x: 20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.5, delay: 0.1 }}
             >
-              <span className="text-sm text-gray-600 dark:text-gray-400">
+              <span className="max-w-40 truncate rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
                 {user?.name || user?.email || "Loading..."}
               </span>
               <Avatar className="w-8 h-8">
@@ -266,27 +275,35 @@ export function Navigation() {
               </Avatar>
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Link href="/settings" aria-label="Account settings" className={iconLinkClass}>
-                      <Settings className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href="/settings"
+                        aria-label="Account settings"
+                        className={iconLinkClass}
+                      >
+                        <Settings className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                    }
+                  />
                   <TooltipContent>Account settings</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
               <ThemeToggle />
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
-                    <Button
-                      variant="outline"
-                      onClick={handleLogout}
-                      size="sm"
-                      aria-label="Sign out"
-                    >
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
-                    </Button>
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        onClick={handleLogout}
+                        size="sm"
+                        aria-label="Sign out"
+                      >
+                        <LogOut className="w-4 h-4" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
                   <TooltipContent>Sign out</TooltipContent>
                 </Tooltip>
               </TooltipProvider>

@@ -82,7 +82,7 @@ function ResetPasswordContent() {
 
   if (invalidToken) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+      <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
         <Card className="w-full max-w-md p-6 space-y-6 text-center">
           <div className="flex justify-center">
             <AlertCircle className="w-12 h-12 text-destructive" />
@@ -103,7 +103,7 @@ function ResetPasswordContent() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+      <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
         <Card className="w-full max-w-md p-6 space-y-6 text-center">
           <div className="flex justify-center">
             <CheckCircle2 className="w-12 h-12 text-green-500" />
@@ -120,7 +120,7 @@ function ResetPasswordContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+    <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
       <Card className="w-full max-w-md p-6 space-y-6">
         <div className="space-y-2 text-center">
           <h1 className="text-2xl font-bold">Reset Your Password</h1>
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+        <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
           <div>Loading...</div>
         </div>
       }

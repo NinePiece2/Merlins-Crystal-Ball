@@ -279,11 +279,15 @@ export default function AdminPage() {
   };
 
   if (isPending) {
-    return <div className="flex items-center justify-center h-screen">Checking access...</div>;
+    return (
+      <div className="dot-grid-bg flex h-screen items-center justify-center">
+        Checking access...
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
+    <div className="dot-grid-bg min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -488,17 +492,19 @@ export default function AdminPage() {
                           open={deleteUserId === user.id}
                           onOpenChange={(open) => !open && setDeleteUserId(null)}
                         >
-                          <AlertDialogTrigger>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              disabled
-                              className="text-xs"
-                              title="Original admin cannot be deleted"
-                            >
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                disabled
+                                className="text-xs"
+                                title="Original admin cannot be deleted"
+                              >
+                                Delete
+                              </Button>
+                            }
+                          />
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Cannot Delete Original Admin</AlertDialogTitle>
@@ -517,16 +523,18 @@ export default function AdminPage() {
                           open={deleteUserId === user.id}
                           onOpenChange={(open) => !open && setDeleteUserId(null)}
                         >
-                          <AlertDialogTrigger>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => setDeleteUserId(user.id)}
-                              className="text-xs"
-                            >
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => setDeleteUserId(user.id)}
+                                className="text-xs"
+                              >
+                                Delete
+                              </Button>
+                            }
+                          />
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete User</AlertDialogTitle>
@@ -646,16 +654,18 @@ export default function AdminPage() {
                           open={deleteCampaignId === campaign.id}
                           onOpenChange={(open) => !open && setDeleteCampaignId(null)}
                         >
-                          <AlertDialogTrigger>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => setDeleteCampaignId(campaign.id)}
-                              className="text-xs"
-                            >
-                              Delete
-                            </Button>
-                          </AlertDialogTrigger>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => setDeleteCampaignId(campaign.id)}
+                                className="text-xs"
+                              >
+                                Delete
+                              </Button>
+                            }
+                          />
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete Campaign</AlertDialogTitle>

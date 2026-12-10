@@ -554,7 +554,7 @@ export default function DocumentsPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-background">
+    <div className="dot-grid-bg min-h-[calc(100vh-65px)] bg-background">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Header Section */}
         <div className="space-y-4">

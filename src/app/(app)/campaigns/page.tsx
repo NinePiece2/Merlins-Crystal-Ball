@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion, type Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +15,27 @@ import {
 } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
+import { useReducedMotionPreference } from "@/components/theme-provider";
+
+const campaignGridVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: { delayChildren: 0.1, staggerChildren: 0.12 },
+  },
+};
+
+const campaignCardVariants: Variants = {
+  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
+};
 
 export default function CampaignsPage() {
+  const prefersReducedMotion = useReducedMotionPreference();
   const [campaigns, setCampaigns] = useState<
     Array<{
       id: string;
@@ -49,16 +69,21 @@ export default function CampaignsPage() {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
+    <div className="dot-grid-bg min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: "easeOut" }}
+          className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
+        >
           <div>
             <h1 className="text-5xl font-bold tracking-tight text-wrap-balance">Campaigns</h1>
             <p className="text-lg text-muted-foreground mt-2 text-pretty">
               Select a campaign to view details and manage your party.
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {loading ? (
           <div className="flex items-center justify-center py-16">
@@ -74,63 +99,76 @@ export default function CampaignsPage() {
             </p>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            variants={campaignGridVariants}
+            initial={prefersReducedMotion ? false : "hidden"}
+            animate="visible"
+            className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
             {campaigns.map((campaign) => (
-              <Link
+              <motion.div
                 key={campaign.id}
-                href={`/campaigns/${campaign.id}`}
-                className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                variants={campaignCardVariants}
+                whileHover={prefersReducedMotion ? undefined : { y: -8, scale: 1.015 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
+                transition={{ type: "spring", stiffness: 280, damping: 22 }}
+                className="h-full"
               >
-                <Card className="group h-full p-6 hover:shadow-lg transition-shadow cursor-pointer">
-                  <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-lg font-semibold">{campaign.name}</h3>
-                    <Badge variant="outline">{campaign.party?.length || 0} characters</Badge>
-                  </div>
-
-                  {campaign.description && (
-                    <p className="text-sm text-muted-foreground mb-4">{campaign.description}</p>
-                  )}
-
-                  {campaign.party && campaign.party.length > 0 && (
-                    <div className="mb-4">
-                      <AvatarGroup>
-                        {campaign.party.slice(0, 4).map((member) => (
-                          <Tooltip key={member.id}>
-                            <TooltipTrigger>
-                              <Avatar size="lg">
-                                <AvatarImage
-                                  src={member.profileImage || undefined}
-                                  alt={member.name}
-                                  className="object-cover"
-                                />
-                                <AvatarFallback className="text-xs font-semibold">
-                                  {member.name
-                                    .split(" ")
-                                    .map((n) => n[0])
-                                    .join("")
-                                    .toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
-                            </TooltipTrigger>
-                            <TooltipContent>{member.name}</TooltipContent>
-                          </Tooltip>
-                        ))}
-                        {campaign.party.length > 4 && (
-                          <AvatarGroupCount>+{campaign.party.length - 4}</AvatarGroupCount>
-                        )}
-                      </AvatarGroup>
+                <Link
+                  href={`/campaigns/${campaign.id}`}
+                  className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <Card className="group h-full cursor-pointer p-6 transition-shadow hover:shadow-lg">
+                    <div className="mb-4 flex items-start justify-between">
+                      <h3 className="text-lg font-semibold">{campaign.name}</h3>
+                      <Badge variant="outline">{campaign.party?.length || 0} characters</Badge>
                     </div>
-                  )}
 
-                  <div className="flex gap-2 pt-4 border-t">
-                    <Button variant="outline" size="sm" className="flex-1">
-                      View
-                    </Button>
-                  </div>
-                </Card>
-              </Link>
+                    {campaign.description && (
+                      <p className="mb-4 text-sm text-muted-foreground">{campaign.description}</p>
+                    )}
+
+                    {campaign.party && campaign.party.length > 0 && (
+                      <div className="mb-4">
+                        <AvatarGroup>
+                          {campaign.party.slice(0, 4).map((member) => (
+                            <Tooltip key={member.id}>
+                              <TooltipTrigger>
+                                <Avatar size="lg">
+                                  <AvatarImage
+                                    src={member.profileImage || undefined}
+                                    alt={member.name}
+                                    className="object-cover"
+                                  />
+                                  <AvatarFallback className="text-xs font-semibold">
+                                    {member.name
+                                      .split(" ")
+                                      .map((n) => n[0])
+                                      .join("")
+                                      .toUpperCase()}
+                                  </AvatarFallback>
+                                </Avatar>
+                              </TooltipTrigger>
+                              <TooltipContent>{member.name}</TooltipContent>
+                            </Tooltip>
+                          ))}
+                          {campaign.party.length > 4 && (
+                            <AvatarGroupCount>+{campaign.party.length - 4}</AvatarGroupCount>
+                          )}
+                        </AvatarGroup>
+                      </div>
+                    )}
+
+                    <div className="flex gap-2 border-t pt-4">
+                      <Button variant="outline" size="sm" className="flex-1">
+                        View
+                      </Button>
+                    </div>
+                  </Card>
+                </Link>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

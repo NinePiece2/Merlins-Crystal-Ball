@@ -1,9 +1,34 @@
 "use client";
 
 import * as React from "react";
-import { createContext, useContext, useEffect, useState, useMemo } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
+import { useReducedMotion as useSystemReducedMotion } from "framer-motion";
 
 type Theme = "dark" | "light" | "system";
+const reducedMotionCookieKey = "merlins-crystal-ball-reduced-motion";
+const reducedMotionChangeEvent = "merlins-crystal-ball-motion-preference-change";
+
+function getReducedMotionSnapshot() {
+  if (typeof document === "undefined") return false;
+
+  const preferenceCookie = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${reducedMotionCookieKey}=`));
+
+  return preferenceCookie?.split("=")[1] === "true";
+}
+
+function subscribeToReducedMotionPreference(onChange: () => void) {
+  window.addEventListener(reducedMotionChangeEvent, onChange);
+  return () => window.removeEventListener(reducedMotionChangeEvent, onChange);
+}
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -15,12 +40,16 @@ type ThemeProviderState = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   actualTheme: "dark" | "light";
+  reduceMotion: boolean;
+  setReduceMotion: (reduceMotion: boolean) => void;
 };
 
 const initialState: ThemeProviderState = {
   theme: "system",
   setTheme: () => null,
   actualTheme: "light",
+  reduceMotion: false,
+  setReduceMotion: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
@@ -52,6 +81,11 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme(storageKey, defaultTheme));
   const [systemTheme, setSystemTheme] = useState<"dark" | "light">(getSystemTheme);
+  const reduceMotion = useSyncExternalStore(
+    subscribeToReducedMotionPreference,
+    getReducedMotionSnapshot,
+    () => false,
+  );
 
   const actualTheme = useMemo(() => {
     return theme === "system" ? systemTheme : (theme as "dark" | "light");
@@ -78,10 +112,17 @@ export function ThemeProvider({
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
+  const setReduceMotion = (value: boolean) => {
+    document.cookie = `${reducedMotionCookieKey}=${value}; path=/; max-age=31536000; SameSite=Lax`;
+    window.dispatchEvent(new Event(reducedMotionChangeEvent));
+  };
+
   const value = {
     theme,
     setTheme,
     actualTheme,
+    reduceMotion,
+    setReduceMotion,
   };
 
   return (
@@ -98,3 +139,10 @@ export const useTheme = () => {
 
   return context;
 };
+
+export function useReducedMotionPreference() {
+  const { reduceMotion } = useTheme();
+  const systemPrefersReducedMotion = useSystemReducedMotion();
+
+  return reduceMotion || Boolean(systemPrefersReducedMotion);
+}
