@@ -133,7 +133,7 @@ export default function CampaignDetailPage({
 
   if (!session) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-65px)]">
+      <div className="dot-grid-bg flex min-h-[calc(100vh-65px)] items-center justify-center">
         <Card className="p-8 text-center">
           <p className="mb-4">Loading campaign...</p>
           <Spinner className="w-8 h-8 mx-auto" />
@@ -144,7 +144,7 @@ export default function CampaignDetailPage({
 
   if (loading || !campaign) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-65px)]">
+      <div className="dot-grid-bg flex min-h-[calc(100vh-65px)] items-center justify-center">
         <Spinner className="w-8 h-8 mx-auto" />
       </div>
     );
@@ -174,7 +174,7 @@ export default function CampaignDetailPage({
   );
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
+    <div className="dot-grid-bg min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -249,10 +249,26 @@ export default function CampaignDetailPage({
 
         {/* Characters at selected level */}
         <div>
-          <h2 className="text-2xl font-bold mb-4">Party Members</h2>
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                Level {selectedLevel} overview
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Party members</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Character sheets available for this level.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary">{partAtLevel.length} ready</Badge>
+              {missingAtLevel.length > 0 && (
+                <Badge variant="outline">{missingAtLevel.length} missing a sheet</Badge>
+              )}
+            </div>
+          </div>
 
           {partAtLevel.length === 0 && missingAtLevel.length === 0 ? (
-            <Card className="p-8 text-center">
+            <Card className="border border-dashed border-border/80 bg-card/50 p-8 text-center">
               <p className="text-muted-foreground">No characters in this campaign yet</p>
             </Card>
           ) : (
@@ -287,12 +303,12 @@ export default function CampaignDetailPage({
                       return (
                         <Card
                           key={member.characterId}
-                          className="p-6 bg-linear-to-br from-amber-950 via-slate-900 to-slate-800 border-amber-700/50 text-white hover:border-amber-700 transition-colors flex flex-col h-full"
+                          className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-5 text-card-foreground shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-lg"
                         >
                           {/* Header with Avatar */}
-                          <div className="flex justify-between items-start mb-4 pb-4 border-b border-amber-700/30 gap-4">
-                            <div className="flex gap-3 flex-1">
-                              <Avatar className="w-12 h-12 shrink-0">
+                          <div className="mb-5 flex items-start justify-between gap-4 border-b border-border/80 pb-4">
+                            <div className="flex min-w-0 flex-1 gap-3">
+                              <Avatar className="size-12 shrink-0 ring-2 ring-background">
                                 <AvatarImage
                                   src={
                                     (member.character as unknown as { profileImage?: string })
@@ -301,7 +317,7 @@ export default function CampaignDetailPage({
                                   alt={member.character?.name}
                                   className="object-cover"
                                 />
-                                <AvatarFallback className="text-xs font-bold bg-amber-700 text-white">
+                                <AvatarFallback className="bg-muted text-xs font-semibold text-foreground">
                                   {member.character?.name
                                     .split(" ")
                                     .map((n) => n[0])
@@ -309,56 +325,63 @@ export default function CampaignDetailPage({
                                     .toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
-                              <div className="flex-1">
-                                <h3 className="text-lg font-bold text-amber-100">
+                              <div className="min-w-0 flex-1">
+                                <h3 className="truncate text-lg font-semibold tracking-tight">
                                   {member.character?.name}
                                 </h3>
-                                <p className="text-sm text-amber-100/70">
+                                <p className="truncate text-sm text-muted-foreground">
                                   {member.character?.race} {member.character?.class}
                                 </p>
                               </div>
                             </div>
-                            <Badge className="bg-amber-700 text-white shrink-0">
-                              Lvl {selectedLevel}
+                            <Badge variant="secondary" className="shrink-0 rounded-full">
+                              Level {selectedLevel}
                             </Badge>
                           </div>
 
                           {hasData ? (
-                            <div className="space-y-3 flex-1">
+                            <div className="flex-1 space-y-4">
                               {/* Core Stats Row */}
-                              <div className="grid grid-cols-3 gap-2">
+                              <div className="grid grid-cols-3 gap-2.5">
                                 {/* HP */}
-                                <div className="bg-red-900/40 rounded p-2 border border-red-700/50">
-                                  <div className="flex items-center gap-1 mb-1">
-                                    <Heart className="w-3 h-3 text-red-400" />
-                                    <span className="text-xs text-red-300">HP</span>
+                                <div className="min-w-0 rounded-xl border border-rose-500/20 bg-rose-500/5 p-3">
+                                  <div className="mb-1.5 flex items-center gap-1.5">
+                                    <Heart className="size-3.5 text-rose-600 dark:text-rose-400" />
+                                    <span className="text-xs text-rose-700 dark:text-rose-300">
+                                      HP
+                                    </span>
                                   </div>
-                                  <div className="text-lg font-bold text-red-100">
+                                  <div className="text-lg font-semibold tabular-nums text-rose-700 dark:text-rose-300">
                                     {toNum(extracted.currentHP) || toNum(extracted.maxHP) || "—"}
-                                    <span className="text-xs text-red-300">
-                                      /{toNum(extracted.maxHP) || "—"}
+                                    <span className="text-xs font-normal text-muted-foreground">
+                                      {" "}
+                                      / {toNum(extracted.maxHP) || "—"}
                                     </span>
                                   </div>
                                 </div>
 
                                 {/* AC */}
-                                <div className="bg-blue-900/40 rounded p-2 border border-blue-700/50">
-                                  <div className="flex items-center gap-1 mb-1">
-                                    <Shield className="w-3 h-3 text-blue-400" />
-                                    <span className="text-xs text-blue-300">AC</span>
+                                <div className="min-w-0 rounded-xl border border-blue-500/20 bg-blue-500/5 p-3">
+                                  <div className="mb-1.5 flex items-center gap-1.5">
+                                    <Shield className="size-3.5 text-blue-600 dark:text-blue-400" />
+                                    <span className="text-xs text-blue-700 dark:text-blue-300">
+                                      AC
+                                    </span>
                                   </div>
-                                  <div className="text-lg font-bold text-blue-100">
+                                  <div className="text-lg font-semibold tabular-nums text-blue-700 dark:text-blue-300">
                                     {toNum(extracted.ac) || "—"}
                                   </div>
                                 </div>
 
                                 {/* Initiative */}
-                                <div className="bg-purple-900/40 rounded p-2 border border-purple-700/50">
-                                  <div className="flex items-center gap-1 mb-1">
-                                    <Zap className="w-3 h-3 text-purple-400" />
-                                    <span className="text-xs text-purple-300">Init</span>
+                                <div className="min-w-0 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+                                  <div className="mb-1.5 flex items-center gap-1.5">
+                                    <Zap className="size-3.5 text-amber-600 dark:text-amber-400" />
+                                    <span className="text-xs text-amber-700 dark:text-amber-300">
+                                      Init
+                                    </span>
                                   </div>
-                                  <div className="text-lg font-bold text-purple-100">
+                                  <div className="text-lg font-semibold tabular-nums text-amber-700 dark:text-amber-300">
                                     {extracted.initiative
                                       ? (toNum(extracted.initiative) >= 0 ? "+" : "") +
                                         toNum(extracted.initiative)
@@ -368,20 +391,24 @@ export default function CampaignDetailPage({
                               </div>
 
                               {/* Proficiency & Speed */}
-                              <div className="grid grid-cols-2 gap-2 text-sm">
+                              <div className="grid grid-cols-2 gap-2.5 text-sm">
                                 {extracted.proficiencyBonus ? (
-                                  <div className="bg-amber-900/30 rounded p-2 border border-amber-700/30">
-                                    <span className="text-amber-200/70">Prof Bonus</span>
-                                    <div className="font-semibold text-amber-100">
+                                  <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 px-3 py-2.5">
+                                    <span className="text-xs text-violet-700 dark:text-violet-300">
+                                      Prof bonus
+                                    </span>
+                                    <div className="font-semibold tabular-nums text-violet-700 dark:text-violet-300">
                                       {toNum(extracted.proficiencyBonus) >= 0 ? "+" : ""}
                                       {toNum(extracted.proficiencyBonus)}
                                     </div>
                                   </div>
                                 ) : null}
                                 {extracted.speed ? (
-                                  <div className="bg-amber-900/30 rounded p-2 border border-amber-700/30">
-                                    <span className="text-amber-200/70">Speed</span>
-                                    <div className="font-semibold text-amber-100">
+                                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2.5">
+                                    <span className="text-xs text-emerald-700 dark:text-emerald-300">
+                                      Speed
+                                    </span>
+                                    <div className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                                       {String(extracted.speed)} ft
                                     </div>
                                   </div>
@@ -393,11 +420,11 @@ export default function CampaignDetailPage({
                               typeof extracted.abilityScores === "object" &&
                               extracted.abilityScores !== null &&
                               Object.keys(extracted.abilityScores).length > 0 ? (
-                                <div className="bg-slate-700/40 rounded p-3 border border-slate-600/50">
-                                  <div className="text-xs font-semibold text-amber-200 mb-2">
-                                    ABILITY SCORES
+                                <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                                  <div className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Ability scores
                                   </div>
-                                  <div className="grid grid-cols-3 gap-2 text-xs">
+                                  <div className="grid grid-cols-3 gap-2">
                                     {Object.entries(
                                       extracted.abilityScores as Record<string, unknown>,
                                     ).map(([ability, score]) => {
@@ -412,12 +439,17 @@ export default function CampaignDetailPage({
                                         }[ability] || ability.toUpperCase().substring(0, 3);
 
                                       return score ? (
-                                        <div key={ability} className="text-center">
-                                          <div className="text-slate-300">{abbr}</div>
-                                          <div className="font-bold text-amber-100">
+                                        <div
+                                          key={ability}
+                                          className="rounded-lg border border-border/60 bg-card/60 px-1.5 py-2 text-center"
+                                        >
+                                          <div className="text-[0.65rem] font-medium tracking-wide text-muted-foreground">
+                                            {abbr}
+                                          </div>
+                                          <div className="mt-0.5 text-sm font-semibold tabular-nums">
                                             {toNum(score)}
                                           </div>
-                                          <div className="text-slate-400">
+                                          <div className="text-xs tabular-nums text-muted-foreground">
                                             {getMod(score) >= 0 ? "+" : ""}
                                             {getMod(score)}
                                           </div>
@@ -431,23 +463,23 @@ export default function CampaignDetailPage({
                               {/* Resistances/Immunities */}
                               {visibleSections.has("resistances") &&
                               (extracted.damageResistances || extracted.damageImmunities) ? (
-                                <div className="bg-slate-700/40 rounded p-3 border border-slate-600/50 text-xs space-y-1">
+                                <div className="space-y-3 rounded-xl border border-border/70 bg-muted/25 p-3 text-xs">
                                   {extracted.damageResistances ? (
                                     <div>
-                                      <span className="text-amber-200 font-semibold">
+                                      <span className="font-semibold text-foreground">
                                         Resistances:
                                       </span>
-                                      <div className="text-slate-300">
+                                      <div className="mt-1 text-muted-foreground">
                                         {String(extracted.damageResistances)}
                                       </div>
                                     </div>
                                   ) : null}
                                   {extracted.damageImmunities ? (
                                     <div>
-                                      <span className="text-amber-200 font-semibold">
+                                      <span className="font-semibold text-foreground">
                                         Immunities:
                                       </span>
-                                      <div className="text-slate-300">
+                                      <div className="mt-1 text-muted-foreground">
                                         {String(extracted.damageImmunities)}
                                       </div>
                                     </div>
@@ -461,11 +493,11 @@ export default function CampaignDetailPage({
                                 extracted.languages ||
                                 extracted.specialAbilities ||
                                 extracted.damageResistances) ? (
-                                <div className="bg-slate-700/40 rounded p-3 border border-slate-600/50 text-xs space-y-1">
+                                <div className="space-y-3 rounded-xl border border-border/70 bg-muted/25 p-3 text-xs">
                                   {extracted.senses ? (
                                     <div>
-                                      <span className="text-amber-200 font-semibold">Senses:</span>
-                                      <div className="text-slate-300">
+                                      <span className="font-semibold text-foreground">Senses:</span>
+                                      <div className="mt-1 text-muted-foreground">
                                         {typeof extracted.senses === "object"
                                           ? Object.values(
                                               extracted.senses as Record<string, unknown>,
@@ -478,20 +510,20 @@ export default function CampaignDetailPage({
                                   ) : null}
                                   {extracted.languages ? (
                                     <div>
-                                      <span className="text-amber-200 font-semibold">
+                                      <span className="font-semibold text-foreground">
                                         Languages:
                                       </span>
-                                      <div className="text-slate-300">
+                                      <div className="mt-1 text-muted-foreground">
                                         {String(extracted.languages)}
                                       </div>
                                     </div>
                                   ) : null}
                                   {extracted.specialAbilities ? (
                                     <div>
-                                      <span className="text-amber-200 font-semibold">
+                                      <span className="font-semibold text-foreground">
                                         Special Abilities:
                                       </span>
-                                      <div className="text-slate-300 line-clamp-2">
+                                      <div className="mt-1 line-clamp-2 text-muted-foreground">
                                         {String(extracted.specialAbilities).substring(0, 100)}
                                       </div>
                                     </div>
@@ -500,16 +532,16 @@ export default function CampaignDetailPage({
                               ) : null}
                             </div>
                           ) : (
-                            <div className="text-sm text-slate-400 py-4">
+                            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 p-5 text-center text-sm text-muted-foreground">
                               No character sheet uploaded for this level yet
                             </div>
                           )}
                           {/* View and Download Buttons */}
-                          <div className="flex gap-2 mt-4">
+                          <div className="mt-5 flex gap-2 border-t border-border/80 pt-4">
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               size="sm"
-                              className="flex-1 text-black dark:border-amber-700/50 dark:text-amber-100 dark:hover:bg-amber-700/20"
+                              className="flex-1"
                               onClick={() => {
                                 setSelectedCharacterId(member.characterId);
                                 setSelectedCharacterName(member.character?.name || "Character");
@@ -517,12 +549,12 @@ export default function CampaignDetailPage({
                               }}
                             >
                               <Eye className="w-4 h-4 mr-2" />
-                              View Full Character Sheet
+                              View sheet
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
-                              className="text-black dark:border-amber-700/50 dark:text-amber-100 dark:hover:bg-amber-700/20 px-3"
+                              className="px-3"
                               onClick={() => {
                                 window.open(
                                   `/api/characters/${member.characterId}/levels/${selectedLevel}/pdf`,
@@ -530,6 +562,7 @@ export default function CampaignDetailPage({
                                 );
                               }}
                               title="Download character sheet PDF"
+                              aria-label={`Download ${member.character?.name || "character"} level ${selectedLevel} sheet PDF`}
                             >
                               <Download className="w-4 h-4" />
                             </Button>
@@ -543,25 +576,35 @@ export default function CampaignDetailPage({
 
               {/* Show missing members */}
               {missingAtLevel.length > 0 && (
-                <Card className="p-6 bg-card border-card">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 shrink-0" />
-                    <div>
-                      <h3 className="font-semibold text-red-500 mb-2">
-                        Missing Characters for Level {selectedLevel}
-                      </h3>
-                      <p className="text-sm text-red-500 mb-4">
-                        The following characters don&apos;t have data for level {selectedLevel}:
+                <Card className="rounded-2xl border border-border/70 bg-card/70 p-6">
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-500">
+                      <AlertCircle className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold tracking-tight">
+                          Missing sheets for level {selectedLevel}
+                        </h3>
+                        <Badge variant="outline">{missingAtLevel.length}</Badge>
+                      </div>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        These party members don&apos;t have a character sheet for this level yet.
                       </p>
-                      <div className="space-y-1">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {missingAtLevel.map(
                           (member: {
                             characterId: string;
                             character?: { name: string; race: string; class: string };
                           }) => (
-                            <div key={member.characterId} className="text-sm text-red-500">
-                              • {member.character?.name} ({member.character?.race}{" "}
-                              {member.character?.class})
+                            <div
+                              key={member.characterId}
+                              className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2"
+                            >
+                              <p className="text-sm font-medium">{member.character?.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {member.character?.race} {member.character?.class}
+                              </p>
                             </div>
                           ),
                         )}

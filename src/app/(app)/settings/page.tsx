@@ -10,6 +10,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Spinner } from "@/components/ui/spinner";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { AlertCircle, Upload } from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
 
 type SettingsUser = {
   name?: string | null;
@@ -24,6 +25,7 @@ export default function SettingsPage() {
 }
 
 function SettingsContent({ user }: { user: SettingsUser }) {
+  const { reduceMotion, setReduceMotion } = useTheme();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [uploadingPfp, setUploadingPfp] = useState(false);
@@ -181,7 +183,7 @@ function SettingsContent({ user }: { user: SettingsUser }) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
+    <div className="dot-grid-bg min-h-[calc(100vh-65px)] bg-linear-to-b from-background via-background to-secondary/5">
       {imageToEdit && (
         <ImageCropDialog
           open={showCropDialog}
@@ -377,6 +379,42 @@ function SettingsContent({ user }: { user: SettingsUser }) {
               </Field>
             </FieldGroup>
           </form>
+        </Card>
+
+        <Card className="p-8 border border-primary/10">
+          <h2 className="text-2xl font-bold tracking-tight mb-6">Motion</h2>
+          <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 id="reduce-motion-label" className="text-lg font-semibold">
+                Reduce motion
+              </h3>
+              <p
+                id="reduce-motion-description"
+                className="mt-1 max-w-2xl text-sm text-muted-foreground"
+              >
+                Minimize page and card animations. Your device&apos;s reduced-motion preference is
+                always respected.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reduceMotion}
+              aria-labelledby="reduce-motion-label"
+              aria-describedby="reduce-motion-description"
+              onClick={() => setReduceMotion(!reduceMotion)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                reduceMotion ? "bg-primary" : "bg-muted"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none block size-5 rounded-full bg-background shadow-sm transition-transform ${
+                  reduceMotion ? "translate-x-5" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </div>
         </Card>
 
         {/* Danger Zone */}

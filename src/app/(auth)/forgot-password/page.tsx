@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+    <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
       <Card className="w-full max-w-md p-6 space-y-6">
         {!submitted ? (
           <>

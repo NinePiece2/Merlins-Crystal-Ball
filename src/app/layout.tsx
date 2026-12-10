@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -18,18 +20,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const savedTheme = (await cookies()).get("merlins-crystal-ball-theme")?.value;
+  const initialTheme = savedTheme === "light" || savedTheme === "system" ? savedTheme : "dark";
+  const initialThemeClass = initialTheme === "light" ? "light" : "dark";
+
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${initialThemeClass}`} suppressHydrationWarning>
       <head>
         <UmamiAnalytics />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
+        <Script id="theme-initializer" strategy="beforeInteractive">
+          {`
               (function() {
                 function getTheme() {
                   const cookies = document.cookie.split('; ');
@@ -44,24 +49,22 @@ export default function RootLayout({
                     return 'light';
                   }
                   
-                  if (savedTheme === 'system' || !savedTheme) {
+                  if (savedTheme === 'system') {
                     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                   }
                   
-                  return 'light';
+                  return 'dark';
                 }
                 
                 const theme = getTheme();
-                if (theme === 'dark') {
-                  document.documentElement.classList.add('dark');
-                }
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+                document.documentElement.classList.toggle('light', theme === 'light');
               })();
-            `,
-          }}
-        />
+          `}
+        </Script>
       </head>
       <body className={`antialiased`}>
-        <ThemeProvider>
+        <ThemeProvider defaultTheme={initialTheme}>
           {children}
           <Toaster position="bottom-right" />
         </ThemeProvider>

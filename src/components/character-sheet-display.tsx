@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ExternalLink } from "lucide-react";
+import { Eye, ExternalLink, Footprints, Heart, Shield, Zap } from "lucide-react";
 
 export interface CharacterSheetData {
   characterName?: string;
@@ -104,6 +104,9 @@ const skillAbilityMap: Record<string, string> = {
   Survival: "WIS",
 };
 
+const sectionCardClassName = "border-border/70 bg-card shadow-sm";
+const sectionTitleClassName = "text-base font-semibold tracking-tight";
+
 export function CharacterSheetDisplay({
   data,
   isLoading = false,
@@ -129,9 +132,9 @@ export function CharacterSheetDisplay({
 
   if (isLoading) {
     return (
-      <Card className="w-full bg-gradient-to-b from-stone-900 to-stone-950 border-amber-800">
+      <Card className={`w-full ${sectionCardClassName}`}>
         <CardContent className="p-8">
-          <div className="text-center text-amber-700">Loading character...</div>
+          <div className="text-center text-muted-foreground">Loading character...</div>
         </CardContent>
       </Card>
     );
@@ -139,45 +142,48 @@ export function CharacterSheetDisplay({
 
   return (
     <TooltipProvider>
-      <div className="w-full space-y-4 bg-stone-950">
+      <div className="w-full space-y-5">
         {/* Character Header */}
-        <Card className="bg-gradient-to-r from-amber-900/30 to-red-900/30 border-amber-700 shadow-lg">
-          <CardHeader className="pb-3">
-            <div className="flex items-start justify-between gap-6">
-              <div className="flex items-start gap-4 flex-1">
-                <Avatar className="h-16 w-16 border-2 border-amber-700 bg-amber-900">
+        <Card className="overflow-hidden rounded-2xl border-border/70 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
+                <Avatar className="size-16 shrink-0 border-2 border-primary/20 bg-muted">
                   {data.profileImage && (
                     <AvatarImage src={data.profileImage} alt={data.characterName || "Character"} />
                   )}
-                  <AvatarFallback className="bg-amber-800 text-amber-100 font-bold text-lg">
+                  <AvatarFallback className="bg-primary/10 text-lg font-bold text-primary">
                     {characterInitials}
                   </AvatarFallback>
                 </Avatar>
 
-                <div className="flex-1">
-                  <CardTitle className="text-2xl font-bold text-amber-100">
+                <div className="min-w-0 flex-1">
+                  <CardTitle className="text-2xl font-bold tracking-tight">
                     {data.characterName || "Unknown Character"}
                   </CardTitle>
 
-                  <div className="flex flex-wrap gap-2 mt-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {data.classLevel && (
                       <HoverCard>
                         <HoverCardTrigger>
-                          <Badge className="bg-red-800/60 text-red-100 hover:bg-red-700 cursor-help">
+                          <Badge
+                            variant="outline"
+                            className="cursor-help border-primary/20 bg-primary/5 text-primary"
+                          >
                             {data.classLevel}
                           </Badge>
                         </HoverCardTrigger>
-                        <HoverCardContent className="w-72 bg-stone-800 border-amber-700">
+                        <HoverCardContent className="w-72">
                           <div className="space-y-2">
-                            <p className="text-sm font-semibold text-amber-100">Class Details</p>
-                            <Separator className="bg-amber-700/50" />
+                            <p className="text-sm font-semibold">Class Details</p>
+                            <Separator />
                             {data.experiencePoints && (
-                              <p className="text-xs text-amber-100">
+                              <p className="text-xs text-muted-foreground">
                                 XP: <span className="font-semibold">{data.experiencePoints}</span>
                               </p>
                             )}
                             {data.proficiencyBonus && (
-                              <p className="text-xs text-amber-100">
+                              <p className="text-xs text-muted-foreground">
                                 Prof. Bonus:{" "}
                                 <span className="font-semibold">{data.proficiencyBonus}</span>
                               </p>
@@ -187,31 +193,32 @@ export function CharacterSheetDisplay({
                       </HoverCard>
                     )}
 
-                    {data.race && (
-                      <Badge className="bg-purple-800/60 text-purple-100">{data.race}</Badge>
-                    )}
+                    {data.race && <Badge variant="secondary">{data.race}</Badge>}
 
-                    {data.background && (
-                      <Badge className="bg-blue-800/60 text-blue-100">{data.background}</Badge>
-                    )}
+                    {data.background && <Badge variant="secondary">{data.background}</Badge>}
 
-                    {data.alignment && (
-                      <Badge className="bg-gray-700/60 text-gray-100">{data.alignment}</Badge>
-                    )}
+                    {data.alignment && <Badge variant="outline">{data.alignment}</Badge>}
                   </div>
                 </div>
               </div>
 
               {/* HP Display */}
-              <div className="text-right">
-                <div className="mb-2">
-                  <div className="text-xs text-amber-300/70 uppercase tracking-wide font-semibold">
-                    Hit Points
+              <div className="w-full rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 sm:w-44">
+                <div className="mb-3">
+                  <div className="mb-1 flex items-center justify-between gap-3 sm:justify-end">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-300">
+                      <Heart className="size-3.5" />
+                      Hit points
+                    </div>
                   </div>
                   <Tooltip>
                     <TooltipTrigger>
-                      <div className="text-3xl font-bold text-red-300 cursor-help">
+                      <div className="cursor-help text-3xl font-bold tabular-nums text-rose-700 dark:text-rose-300 sm:text-right">
                         {data.currentHP || 0}
+                        <span className="text-base font-medium text-muted-foreground">
+                          {" "}
+                          / {data.maxHP || 0}
+                        </span>
                       </div>
                     </TooltipTrigger>
                     <TooltipContent side="left">
@@ -223,14 +230,23 @@ export function CharacterSheetDisplay({
                       </div>
                     </TooltipContent>
                   </Tooltip>
-                  <div className="text-xs text-amber-300/70">of {data.maxHP || 0}</div>
                 </div>
 
                 {/* HP Bar */}
-                <div className="w-32 h-2 bg-stone-800 rounded border border-red-900 overflow-hidden">
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-rose-500/15"
+                  role="progressbar"
+                  aria-label="Hit points"
+                  aria-valuemin={0}
+                  aria-valuemax={Number(data.maxHP) || 0}
+                  aria-valuenow={Math.min(
+                    Math.max(Number(data.currentHP) || 0, 0),
+                    Number(data.maxHP) || 0,
+                  )}
+                >
                   <div
-                    className="h-full bg-gradient-to-r from-red-600 to-red-500 transition-all"
-                    style={{ width: `${hpPercentage}%` }}
+                    className="h-full rounded-full bg-gradient-to-r from-rose-600 to-red-500 transition-[width]"
+                    style={{ width: `${Math.min(Math.max(hpPercentage, 0), 100)}%` }}
                   />
                 </div>
 
@@ -244,7 +260,7 @@ export function CharacterSheetDisplay({
                     }
                   }}
                   disabled={!characterId || !level || !onDownload}
-                  className="mt-3 w-full text-amber-100 hover:text-amber-200 hover:bg-amber-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="mt-3 w-full"
                   title={
                     !characterId || !level || !onDownload
                       ? "Character data not available"
@@ -258,25 +274,24 @@ export function CharacterSheetDisplay({
             </div>
 
             {data.playerName && (
-              <CardDescription className="text-amber-200/70 mt-3">
-                Played by {data.playerName}
-              </CardDescription>
+              <CardDescription className="mt-3">Played by {data.playerName}</CardDescription>
             )}
           </CardHeader>
         </Card>
 
         {/* Combat Stats Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {data.ac && (
-            <Card className="bg-stone-800/50 border-amber-700/50 h-full">
-              <CardContent className="p-3 h-full flex flex-col justify-center">
+            <Card className="h-full border-blue-500/20 bg-blue-500/5 shadow-none">
+              <CardContent className="flex h-full flex-col justify-center p-3 sm:p-4">
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="text-center cursor-help">
-                      <div className="text-[10px] sm:text-xs text-amber-400/70 uppercase tracking-wider font-semibold leading-tight">
+                    <div className="cursor-help text-center">
+                      <div className="mb-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase leading-tight tracking-wider text-blue-700 dark:text-blue-300 sm:text-xs">
+                        <Shield className="size-3.5" />
                         AC
                       </div>
-                      <div className="text-lg sm:text-2xl font-bold text-amber-100 leading-tight">
+                      <div className="text-lg font-bold leading-tight tabular-nums text-blue-700 dark:text-blue-300 sm:text-2xl">
                         {data.ac}
                       </div>
                     </div>
@@ -288,15 +303,16 @@ export function CharacterSheetDisplay({
           )}
 
           {data.initiative !== undefined && (
-            <Card className="bg-stone-800/50 border-amber-700/50 h-full">
-              <CardContent className="p-3 h-full flex flex-col justify-center">
+            <Card className="h-full border-amber-500/20 bg-amber-500/5 shadow-none">
+              <CardContent className="flex h-full flex-col justify-center p-3 sm:p-4">
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="text-center cursor-help">
-                      <div className="text-[10px] sm:text-xs text-amber-400/70 uppercase tracking-wider font-semibold leading-tight">
+                    <div className="cursor-help text-center">
+                      <div className="mb-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase leading-tight tracking-wider text-amber-700 dark:text-amber-300 sm:text-xs">
+                        <Zap className="size-3.5" />
                         Init
                       </div>
-                      <div className="text-lg sm:text-2xl font-bold text-amber-100 leading-tight">
+                      <div className="text-lg font-bold leading-tight tabular-nums text-amber-700 dark:text-amber-300 sm:text-2xl">
                         {data.initiative}
                       </div>
                     </div>
@@ -308,15 +324,16 @@ export function CharacterSheetDisplay({
           )}
 
           {data.speed && (
-            <Card className="bg-stone-800/50 border-amber-700/50 h-full">
-              <CardContent className="p-3 h-full flex flex-col justify-center">
+            <Card className="h-full border-emerald-500/20 bg-emerald-500/5 shadow-none">
+              <CardContent className="flex h-full flex-col justify-center p-3 sm:p-4">
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="text-center cursor-help">
-                      <div className="text-[10px] sm:text-xs text-amber-400/70 uppercase tracking-wider font-semibold leading-tight">
+                    <div className="cursor-help text-center">
+                      <div className="mb-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase leading-tight tracking-wider text-emerald-700 dark:text-emerald-300 sm:text-xs">
+                        <Footprints className="size-3.5" />
                         Spd
                       </div>
-                      <div className="text-lg sm:text-2xl font-bold text-amber-100 leading-tight">
+                      <div className="text-lg font-bold leading-tight tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-2xl">
                         {data.speed}
                       </div>
                     </div>
@@ -328,15 +345,16 @@ export function CharacterSheetDisplay({
           )}
 
           {data.passivePerception && (
-            <Card className="bg-stone-800/50 border-amber-700/50 h-full">
-              <CardContent className="p-3 h-full flex flex-col justify-center">
+            <Card className="h-full border-violet-500/20 bg-violet-500/5 shadow-none">
+              <CardContent className="flex h-full flex-col justify-center p-3 sm:p-4">
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="text-center cursor-help">
-                      <div className="text-[10px] sm:text-xs text-amber-400/70 uppercase tracking-wider font-semibold leading-tight">
+                    <div className="cursor-help text-center">
+                      <div className="mb-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase leading-tight tracking-wider text-violet-700 dark:text-violet-300 sm:text-xs">
+                        <Eye className="size-3.5" />
                         PP
                       </div>
-                      <div className="text-lg sm:text-2xl font-bold text-amber-100 leading-tight">
+                      <div className="text-lg font-bold leading-tight tabular-nums text-violet-700 dark:text-violet-300 sm:text-2xl">
                         {data.passivePerception}
                       </div>
                     </div>
@@ -350,32 +368,22 @@ export function CharacterSheetDisplay({
 
         {/* Ability Scores and Skills Tabs */}
         <Tabs defaultValue="abilities" className="w-full">
-          <TabsList className="bg-stone-800/50 border-b border-amber-700/50">
-            <TabsTrigger value="abilities" className="text-amber-100">
-              Abilities
-            </TabsTrigger>
-            <TabsTrigger value="skills" className="text-amber-100">
-              Skills
-            </TabsTrigger>
-            <TabsTrigger value="resistances" className="text-amber-100">
-              Defenses
-            </TabsTrigger>
+          <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-xl border border-border/70 bg-muted/50 p-1">
+            <TabsTrigger value="abilities">Abilities</TabsTrigger>
+            <TabsTrigger value="skills">Skills</TabsTrigger>
+            <TabsTrigger value="resistances">Defenses</TabsTrigger>
             {data.spells && data.spells.length > 0 && (
-              <TabsTrigger value="spells" className="text-amber-100">
-                Spells
-              </TabsTrigger>
+              <TabsTrigger value="spells">Spells</TabsTrigger>
             )}
-            <TabsTrigger value="background" className="text-amber-100">
-              Background
-            </TabsTrigger>
+            <TabsTrigger value="background">Background</TabsTrigger>
           </TabsList>
 
           {/* Abilities Tab */}
-          <TabsContent value="abilities" className="space-y-4 min-h-96">
+          <TabsContent value="abilities" className="min-h-96 space-y-4 pt-4">
             {data.abilityScores && Object.keys(data.abilityScores).length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Ability Scores</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Ability Scores</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -384,25 +392,25 @@ export function CharacterSheetDisplay({
                       return (
                         <HoverCard key={ability}>
                           <HoverCardTrigger>
-                            <div className="bg-stone-900/50 border border-amber-700/30 rounded-lg p-3 cursor-help hover:border-amber-600 transition-colors">
-                              <div className="text-xs text-amber-400/70 uppercase tracking-wider font-semibold">
+                            <div className="cursor-help rounded-xl border border-border/70 bg-muted/30 p-3 transition-colors hover:border-primary/30 hover:bg-muted/50">
+                              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                 {abilityAbbreviations[ability] || ability}
                               </div>
-                              <div className="text-2xl font-bold text-amber-100">{scoreValue}</div>
-                              <div className="text-xs text-amber-300/60 mt-1">
+                              <div className="text-2xl font-bold tabular-nums">{scoreValue}</div>
+                              <div className="mt-1 text-xs text-muted-foreground">
                                 {ability.charAt(0).toUpperCase() + ability.slice(1)}
                               </div>
                             </div>
                           </HoverCardTrigger>
-                          <HoverCardContent className="w-48 bg-stone-800 border-amber-700">
+                          <HoverCardContent className="w-48">
                             <div className="space-y-2">
-                              <p className="text-sm font-semibold text-amber-100">
+                              <p className="text-sm font-semibold">
                                 {ability.charAt(0).toUpperCase() + ability.slice(1)}
                               </p>
-                              <p className="text-xs text-amber-100/70">
+                              <p className="text-xs text-muted-foreground">
                                 Score: <span className="font-semibold">{scoreValue}</span>
                               </p>
-                              <p className="text-xs text-amber-100/70">
+                              <p className="text-xs text-muted-foreground">
                                 Modifier:{" "}
                                 <span className="font-semibold">
                                   {Math.floor((Number(score) - 10) / 2) > 0 ? "+" : ""}
@@ -420,22 +428,21 @@ export function CharacterSheetDisplay({
             )}
 
             {data.savingThrows && Object.keys(data.savingThrows).length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Saving Throws</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Saving Throws</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Table className="text-amber-100">
+                  <Table>
                     <TableBody>
                       {Object.entries(data.savingThrows).map(([ability, bonus]) => (
-                        <TableRow
-                          key={ability}
-                          className="border-amber-700/30 hover:bg-amber-900/20"
-                        >
+                        <TableRow key={ability} className="border-border/70 hover:bg-muted/50">
                           <TableCell className="font-semibold">
                             {abilityAbbreviations[ability] || ability}
                           </TableCell>
-                          <TableCell className="text-right font-bold">{String(bonus)}</TableCell>
+                          <TableCell className="text-right font-bold tabular-nums">
+                            {String(bonus)}
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -446,34 +453,33 @@ export function CharacterSheetDisplay({
           </TabsContent>
 
           {/* Skills Tab */}
-          <TabsContent value="skills" className="space-y-4 min-h-96">
+          <TabsContent value="skills" className="min-h-96 space-y-4 pt-4">
             {data.skills && Object.keys(data.skills).length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Skills</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Skills</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Table className="text-amber-100">
+                  <Table>
                     <TableHeader>
-                      <TableRow className="border-amber-700/30">
-                        <TableHead className="text-amber-100">Skill</TableHead>
-                        <TableHead className="text-amber-100 text-center">Ability</TableHead>
-                        <TableHead className="text-amber-100 text-right">Bonus</TableHead>
+                      <TableRow className="border-border/70">
+                        <TableHead>Skill</TableHead>
+                        <TableHead className="text-center">Ability</TableHead>
+                        <TableHead className="text-right">Bonus</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {Object.entries(data.skills)
                         .sort(([a], [b]) => a.localeCompare(b))
                         .map(([skill, bonus]) => (
-                          <TableRow
-                            key={skill}
-                            className="border-amber-700/30 hover:bg-amber-900/20"
-                          >
+                          <TableRow key={skill} className="border-border/70 hover:bg-muted/50">
                             <TableCell className="font-semibold">{skill}</TableCell>
                             <TableCell className="text-center text-sm">
                               {skillAbilityMap[skill] || "—"}
                             </TableCell>
-                            <TableCell className="text-right font-bold">{String(bonus)}</TableCell>
+                            <TableCell className="text-right font-bold tabular-nums">
+                              {String(bonus)}
+                            </TableCell>
                           </TableRow>
                         ))}
                     </TableBody>
@@ -483,14 +489,14 @@ export function CharacterSheetDisplay({
             )}
 
             {data.languages && data.languages.length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Languages</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Languages</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {data.languages.map((lang) => (
-                      <Badge key={lang} className="bg-blue-900/60 text-blue-100">
+                      <Badge key={lang} variant="secondary">
                         {lang}
                       </Badge>
                     ))}
@@ -500,14 +506,14 @@ export function CharacterSheetDisplay({
             )}
 
             {data.weaponProficiencies && data.weaponProficiencies.length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Weapon Proficiencies</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Weapon Proficiencies</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {data.weaponProficiencies.map((weapon) => (
-                      <Badge key={weapon} className="bg-red-900/60 text-red-100">
+                      <Badge key={weapon} variant="outline">
                         {weapon}
                       </Badge>
                     ))}
@@ -517,14 +523,14 @@ export function CharacterSheetDisplay({
             )}
 
             {data.armorProficiencies && data.armorProficiencies.length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Armor Proficiencies</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Armor Proficiencies</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {data.armorProficiencies.map((armor) => (
-                      <Badge key={armor} className="bg-amber-900/60 text-amber-100">
+                      <Badge key={armor} variant="outline">
                         {armor}
                       </Badge>
                     ))}
@@ -535,22 +541,28 @@ export function CharacterSheetDisplay({
           </TabsContent>
 
           {/* Resistances Tab */}
-          <TabsContent value="resistances" className="space-y-4 min-h-96">
+          <TabsContent value="resistances" className="min-h-96 space-y-4 pt-4">
             {(data.damageResistances?.length ||
               data.damageImmunities?.length ||
               data.damageVulnerabilities?.length ||
               data.conditionImmunities?.length) && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Damage & Condition</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Damage & Condition</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {data.damageResistances && data.damageResistances.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Resistances</h4>
+                      <h4 className="mb-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                        Resistances
+                      </h4>
                       <div className="flex flex-wrap gap-2">
                         {data.damageResistances.map((resist) => (
-                          <Badge key={resist} className="bg-green-900/60 text-green-100">
+                          <Badge
+                            key={resist}
+                            variant="outline"
+                            className="border-emerald-500/25 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300"
+                          >
                             {resist}
                           </Badge>
                         ))}
@@ -560,10 +572,16 @@ export function CharacterSheetDisplay({
 
                   {data.damageImmunities && data.damageImmunities.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Immunities</h4>
+                      <h4 className="mb-2 text-sm font-semibold text-blue-700 dark:text-blue-300">
+                        Immunities
+                      </h4>
                       <div className="flex flex-wrap gap-2">
                         {data.damageImmunities.map((immunity) => (
-                          <Badge key={immunity} className="bg-yellow-900/60 text-yellow-100">
+                          <Badge
+                            key={immunity}
+                            variant="outline"
+                            className="border-blue-500/25 bg-blue-500/5 text-blue-700 dark:text-blue-300"
+                          >
                             {immunity}
                           </Badge>
                         ))}
@@ -573,10 +591,16 @@ export function CharacterSheetDisplay({
 
                   {data.damageVulnerabilities && data.damageVulnerabilities.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Vulnerabilities</h4>
+                      <h4 className="mb-2 text-sm font-semibold text-rose-700 dark:text-rose-300">
+                        Vulnerabilities
+                      </h4>
                       <div className="flex flex-wrap gap-2">
                         {data.damageVulnerabilities.map((vuln) => (
-                          <Badge key={vuln} className="bg-red-900/60 text-red-100">
+                          <Badge
+                            key={vuln}
+                            variant="outline"
+                            className="border-rose-500/25 bg-rose-500/5 text-rose-700 dark:text-rose-300"
+                          >
                             {vuln}
                           </Badge>
                         ))}
@@ -586,12 +610,16 @@ export function CharacterSheetDisplay({
 
                   {data.conditionImmunities && data.conditionImmunities.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">
+                      <h4 className="mb-2 text-sm font-semibold text-violet-700 dark:text-violet-300">
                         Condition Immunities
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {data.conditionImmunities.map((condition) => (
-                          <Badge key={condition} className="bg-purple-900/60 text-purple-100">
+                          <Badge
+                            key={condition}
+                            variant="outline"
+                            className="border-violet-500/25 bg-violet-500/5 text-violet-700 dark:text-violet-300"
+                          >
                             {condition}
                           </Badge>
                         ))}
@@ -603,15 +631,18 @@ export function CharacterSheetDisplay({
             )}
 
             {data.senses && Object.keys(data.senses).length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Senses</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Senses</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {Object.entries(data.senses).map(([sense, value]) => (
-                    <div key={sense} className="flex justify-between items-center">
-                      <span className="text-amber-100/70 capitalize">{sense}</span>
-                      <span className="text-amber-100 font-semibold">{String(value)}</span>
+                    <div
+                      key={sense}
+                      className="flex items-center justify-between gap-4 border-b border-border/60 py-2 last:border-0"
+                    >
+                      <span className="capitalize text-foreground">{sense}</span>
+                      <span className="font-semibold">{String(value)}</span>
                     </div>
                   ))}
                 </CardContent>
@@ -619,16 +650,16 @@ export function CharacterSheetDisplay({
             )}
 
             {data.equipment && data.equipment.length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Equipment</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Equipment</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2">
                     {data.equipment.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-amber-100">
-                        <span className="text-amber-500 mt-1">•</span>
-                        <span>{item}</span>
+                      <li key={idx} className="flex items-start gap-3 text-sm">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/70" />
+                        <span className="text-foreground">{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -639,16 +670,19 @@ export function CharacterSheetDisplay({
 
           {/* Spells Tab */}
           {data.spells && data.spells.length > 0 && (
-            <TabsContent value="spells" className="space-y-4 min-h-96">
-              <Card className="bg-stone-800/50 border-amber-700/50">
+            <TabsContent value="spells" className="min-h-96 space-y-4 pt-4">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Spells</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Spells</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {data.spells.map((spell, idx) => (
                       <SpellHoverCard key={idx} spellName={spell}>
-                        <Badge className="bg-purple-900/60 text-purple-100 cursor-help">
+                        <Badge
+                          variant="outline"
+                          className="h-auto cursor-help justify-start border-violet-500/25 bg-violet-500/5 px-3 py-2 text-left text-violet-700 dark:text-violet-300"
+                        >
                           {spell}
                         </Badge>
                       </SpellHoverCard>
@@ -660,40 +694,40 @@ export function CharacterSheetDisplay({
           )}
 
           {/* Background Tab */}
-          <TabsContent value="background" className="space-y-4 min-h-96">
+          <TabsContent value="background" className="min-h-96 space-y-4 pt-4">
             {(data.personalityTraits || data.ideals || data.bonds || data.flaws) && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Personality & Traits</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Personality & Traits</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {data.personalityTraits && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">
+                      <h4 className="mb-2 text-sm font-semibold text-primary">
                         Personality Traits
                       </h4>
-                      <p className="text-amber-100/80 text-sm">{data.personalityTraits}</p>
+                      <p className="text-sm text-foreground">{data.personalityTraits}</p>
                     </div>
                   )}
 
                   {data.ideals && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Ideals</h4>
-                      <p className="text-amber-100/80 text-sm">{data.ideals}</p>
+                      <h4 className="mb-2 text-sm font-semibold text-primary">Ideals</h4>
+                      <p className="text-sm text-foreground">{data.ideals}</p>
                     </div>
                   )}
 
                   {data.bonds && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Bonds</h4>
-                      <p className="text-amber-100/80 text-sm">{data.bonds}</p>
+                      <h4 className="mb-2 text-sm font-semibold text-primary">Bonds</h4>
+                      <p className="text-sm text-foreground">{data.bonds}</p>
                     </div>
                   )}
 
                   {data.flaws && (
                     <div>
-                      <h4 className="text-sm font-semibold text-amber-300 mb-2">Flaws</h4>
-                      <p className="text-amber-100/80 text-sm">{data.flaws}</p>
+                      <h4 className="mb-2 text-sm font-semibold text-primary">Flaws</h4>
+                      <p className="text-sm text-foreground">{data.flaws}</p>
                     </div>
                   )}
                 </CardContent>
@@ -701,12 +735,12 @@ export function CharacterSheetDisplay({
             )}
 
             {data.backstory && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Backstory</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Backstory</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-amber-100/80 text-sm leading-relaxed whitespace-pre-wrap">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                     {data.backstory}
                   </p>
                 </CardContent>
@@ -714,12 +748,12 @@ export function CharacterSheetDisplay({
             )}
 
             {data.classFeatures && data.classFeatures.length > 0 && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Class Features</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Class Features</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2 text-amber-100/80 text-sm whitespace-pre-wrap">
+                  <div className="space-y-3 whitespace-pre-wrap text-sm text-foreground">
                     {data.classFeatures.map((feature, idx) => (
                       <p key={idx}>{feature}</p>
                     ))}
@@ -729,12 +763,12 @@ export function CharacterSheetDisplay({
             )}
 
             {data.additionalNotesField && (
-              <Card className="bg-stone-800/50 border-amber-700/50">
+              <Card className={sectionCardClassName}>
                 <CardHeader>
-                  <CardTitle className="text-amber-100">Notes</CardTitle>
+                  <CardTitle className={sectionTitleClassName}>Notes</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-amber-100/80 text-sm leading-relaxed whitespace-pre-wrap">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                     {data.additionalNotesField}
                   </p>
                 </CardContent>

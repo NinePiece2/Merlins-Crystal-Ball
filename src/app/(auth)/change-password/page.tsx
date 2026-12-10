@@ -81,7 +81,7 @@ export default function ChangePasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+      <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
         <Card className="w-full max-w-md p-6 space-y-6 text-center">
           <div className="flex justify-center">
             <CheckCircle2 className="w-12 h-12 text-green-500" />
@@ -98,7 +98,7 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
+    <div className="dot-grid-bg min-h-screen flex items-center justify-center bg-linear-to-b from-background to-secondary/20">
       <Card className="w-full max-w-md p-6 space-y-6">
         <div className="space-y-2 text-center">
           <h1 className="text-2xl font-bold">Set Your Password</h1>

@@ -124,6 +124,10 @@
     @apply bg-background text-foreground;
   }
 
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+
   /* Custom Scrollbar Styles */
   ::-webkit-scrollbar {
     width: 10px;
@@ -175,4 +179,24 @@
   .dark *:hover {
     scrollbar-color: oklch(0.708 0 0) transparent;
   }
+}
+
+.dot-grid-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.dot-grid-bg::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  content: "";
 }
