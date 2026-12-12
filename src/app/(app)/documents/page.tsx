@@ -443,6 +443,13 @@ export default function DocumentsPage() {
     [documents, debouncedSearchQuery],
   );
 
+  const documentsForLastUpdated = debouncedSearchQuery ? filteredDocuments : documents;
+  const lastUpdatedDocument = documentsForLastUpdated.reduce<Document | null>(
+    (latest, document) =>
+      !latest || Date.parse(document.updatedAt) > Date.parse(latest.updatedAt) ? document : latest,
+    null,
+  );
+
   const totalPages = itemsPerPage === 0 ? 1 : Math.ceil(filteredDocuments.length / itemsPerPage);
   const paginatedDocuments = useMemo(() => {
     if (itemsPerPage === 0) return filteredDocuments;
@@ -645,7 +652,7 @@ export default function DocumentsPage() {
               <div className="space-y-2">
                 <p className="text-sm font-medium text-muted-foreground">Last Updated</p>
                 <p className="text-2xl font-semibold">
-                  {filteredDocuments.length > 0 ? formatDate(filteredDocuments[0].updatedAt) : "—"}
+                  {lastUpdatedDocument ? formatDate(lastUpdatedDocument.updatedAt) : "—"}
                 </p>
               </div>
             </Card>
