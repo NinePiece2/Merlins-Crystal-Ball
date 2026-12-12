@@ -103,7 +103,6 @@ export function CharacterGrid({
             key={character.id}
             variants={cardVariants}
             whileHover={prefersReducedMotion ? undefined : { y: -8, scale: 1.015 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
             transition={{ type: "spring", stiffness: 280, damping: 22 }}
             className="h-full"
           >
