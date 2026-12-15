@@ -28,7 +28,7 @@
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^15.0.2",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.91.0",
     "minio": "^8.0.7",
     "nanoid": "^6.0.2",
     "next": "^16.5.1",
