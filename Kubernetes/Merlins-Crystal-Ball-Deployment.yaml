@@ -1,3 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minio-ca-cert
+  namespace: merlins-crystal-ball
+data:
+  ca.pem: |
+    -----BEGIN CERTIFICATE-----
+    certificate contents here
+    -----END CERTIFICATE-----
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -64,13 +76,20 @@ spec:
             - name: MINIO_PORT
               value: "9000"
             - name: MINIO_USE_SSL
-              value: "false"
+              value: "true"
+            - name: MINIO_CA_CERT_PATH
+              value: "/etc/minio-ca/ca.pem"
             - name: MINIO_ROOT_USER
               value: "minioadmin"
             - name: MINIO_ROOT_PASSWORD
               value: "miniopassword"
             - name: MINIO_BUCKET
               value: "character-sheets-prod"
+
+          volumeMounts:
+            - name: minio-ca-cert
+              mountPath: /etc/minio-ca
+              readOnly: true
 
           # Startup probe - checks if app has finished initializing
           # Waits up to 5 minutes (30 attempts * 10 seconds) for app to start
@@ -103,6 +122,14 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
+
+      volumes:
+        - name: minio-ca-cert
+          configMap:
+            name: minio-ca-cert
+            items:
+              - key: ca.pem
+                path: ca.pem
 
 ---
 apiVersion: v1

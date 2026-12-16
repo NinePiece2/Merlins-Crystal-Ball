@@ -2,6 +2,13 @@ import { Client } from "minio";
 import { Readable } from "stream";
 import http from "http";
 import https from "https";
+import { readFileSync } from "node:fs";
+import { rootCertificates } from "node:tls";
+
+const minioCaCertPath = process.env.MINIO_CA_CERT_PATH;
+const minioCaCertificates = minioCaCertPath
+  ? [...rootCertificates, readFileSync(minioCaCertPath)]
+  : undefined;
 
 // Create HTTP agents with connection pooling for better throughput
 const httpAgent = new http.Agent({
@@ -16,6 +23,7 @@ const httpsAgent = new https.Agent({
   keepAliveMsecs: 30000,
   maxSockets: 100,
   maxFreeSockets: 10,
+  ca: minioCaCertificates,
 });
 
 // Set TCP_NODELAY for reduced latency

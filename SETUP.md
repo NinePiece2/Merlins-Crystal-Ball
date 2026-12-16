@@ -17,6 +17,8 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 MINIO_ENDPOINT=localhost
 MINIO_PORT=9000
 MINIO_USE_SSL=false
+# Optional PEM certificate path for a private/self-signed MinIO TLS certificate
+# MINIO_CA_CERT_PATH=/path/to/minio-ca.pem
 MINIO_ROOT_USER=minioadmin
 MINIO_ROOT_PASSWORD=miniopassword
 MINIO_BUCKET=character-sheets
