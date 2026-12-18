@@ -199,14 +199,28 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <Button
-              onClick={() => setShowForm(true)}
-              size="lg"
-              className="h-11 shrink-0 gap-2 rounded-xl px-5 shadow-lg shadow-primary/15"
+            <motion.div
+              className="shrink-0"
+              whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.02 }}
+              whileTap={prefersReducedMotion ? undefined : { y: 0, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
             >
-              <Plus className="size-4" />
-              New character
-            </Button>
+              <Button
+                onClick={() => setShowForm(true)}
+                size="lg"
+                className="group/new-character h-11 gap-2 rounded-xl px-5 shadow-lg shadow-primary/15"
+              >
+                <motion.span
+                  aria-hidden="true"
+                  className="inline-flex"
+                  whileHover={prefersReducedMotion ? undefined : { rotate: 90, scale: 1.08 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                >
+                  <Plus className="size-4" />
+                </motion.span>
+                New character
+              </Button>
+            </motion.div>
           </div>
         </motion.section>
 
